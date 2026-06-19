@@ -1,28 +1,24 @@
-try:
-    from torch_geometric.data import LightningDataset
-except ImportError:
-    from torch_geometric.data.lightning import LightningDataset
+import pytorch_lightning as pl
 from torch.utils.data import DataLoader
 
 
-class AbstractDataModule(LightningDataset):
+class AbstractDataModule(pl.LightningDataModule):
     def __init__(self, cfg, train_dataset, val_dataset, test_dataset):
-        super().__init__(
-            train_dataset,
-            val_dataset,
-            test_dataset,
-            batch_size=cfg.train.batch_size,
-            num_workers=32,
-            pin_memory=getattr(cfg.dataset, "pin_memory", False),
-        )
+        super().__init__()
         self.cfg = cfg
+        self.train_dataset = train_dataset
+        self.validation_dataset = val_dataset
+        self.test_dataset = test_dataset
 
     def train_dataloader(self):
         return self._create_dataloader(self.train_dataset, self.cfg.train.batch_size)
 
-    def validation_dataloader(self):
+    def val_dataloader(self):
+        if self.validation_dataset is None:
+            return DataLoader([])
         return self._create_dataloader(
-            self.validation_dataset, self.cfg.validation.batch_size
+            self.validation_dataset,
+            self.cfg.validation.batch_size,
         )
 
     def test_dataloader(self):
@@ -34,7 +30,7 @@ class AbstractDataModule(LightningDataset):
             batch_size=batch_size,
             shuffle=True,
             num_workers=32,
-            pin_memory=True,
+            pin_memory=getattr(self.cfg.dataset, "pin_memory", False),
             collate_fn=self.collate,
             multiprocessing_context="fork",
         )

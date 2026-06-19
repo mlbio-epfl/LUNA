@@ -40,14 +40,13 @@ def compute_kabsch_rotation(
 ) -> Tuple[np.ndarray, float, float]:
     """Apply the Kabsch algorithm to compute the optimal rotation."""
     try:
-        rot, rssd, sens = R.align_vectors(
-            metadata_true, metadata_pred, return_sensitivity=True
+        rot, rssd = R.align_vectors(
+            metadata_true, metadata_pred, return_sensitivity=False
         )
-        
-    except np.linalg.LinAlgError:
+    except (np.linalg.LinAlgError, ValueError):
         print("SVD did not converge.")
         return +np.inf, +np.inf, +np.inf
-    return rot, rssd, sens
+    return rot, rssd, None
 
 
 def prepare_metadata_for_kabsch(

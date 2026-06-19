@@ -164,7 +164,8 @@ def setup_trainer(cfg: omegaconf.DictConfig, callbacks: list) -> Trainer:
 
     gpus = cfg.distribute.gpus_per_node
     max_epochs = cfg.train.n_epochs
-    check_val_every_n_epochs = 0 if not cfg.validation.if_validate else cfg.validation.check_val_every_n_epochs
+    check_val_every_n_epochs = None if not cfg.validation.if_validate else cfg.validation.check_val_every_n_epochs
+    num_sanity_val_steps = 0 if not cfg.validation.if_validate else 2
 
     local_rank = int(os.environ.get("LOCAL_RANK", 0))
     if wandb.run and local_rank == 0:
@@ -174,6 +175,7 @@ def setup_trainer(cfg: omegaconf.DictConfig, callbacks: list) -> Trainer:
         devices=gpus,
         max_epochs=max_epochs,
         check_val_every_n_epoch=check_val_every_n_epochs,
+        num_sanity_val_steps=num_sanity_val_steps,
         fast_dev_run=fast_dev_run,
         callbacks=callbacks,
         strategy='ddp_find_unused_parameters_true',
